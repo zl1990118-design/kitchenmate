@@ -1,0 +1,36 @@
+# ===== 依赖 =====
+node_modules/
+
+# ===== 构建产物 =====
+build/
+.gradle/
+android/app/build/
+android/.gradle/
+android/build/
+android/capacitor-cordova-android-plugins/build/
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+android/app/src/main/res/xml/config.xml
+*.dex
+*.class
+*.o
+*.so
+
+# ===== 本地环境配置 =====
+local.properties
+*.iml
+.idea/
+.vscode/
+.DS_Store
+
+# ===== 日志 / 临时文件 =====
+*.log
+*.tmp
+*.swp
+
+# ===== 运行时数据（含家庭隐私，不入版本库） =====
+data.json
+
+# ===== 交付安装包（体积较大，按需可自行解除忽略） =====
+交付/*.apk

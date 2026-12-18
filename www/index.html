@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#c1502e">
+<meta name="description" content="掌勺 KitchenMate — 全家共享的家庭点菜与做菜助手">
+<link rel="manifest" href="manifest.json">
+<title>掌勺 KitchenMate</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="phone" id="phone">
+  <!-- 安卓状态栏 -->
+  <div class="statusbar">
+    <span class="sb-time" id="sbTime">18:13</span>
+    <span class="sb-notch"></span>
+    <span class="sb-icons">
+      <svg width="15" height="12" viewBox="0 0 15 12"><path fill="currentColor" d="M1 9h2v3H1zM5 6h2v6H5zM9 3h2v9H9zM13 0h2v12h-2z"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12"><path fill="currentColor" d="M8 2C4.9 2 2.2 3.3.3 5.4l1.4 1.4C3.3 5.1 5.5 4 8 4s4.7 1.1 6.3 2.8l1.4-1.4C13.8 3.3 11.1 2 8 2zm0 4c-1.9 0-3.5.7-4.8 2l1.4 1.4C5.5 8.6 6.7 8 8 8s2.5.6 3.4 1.4l1.4-1.4C11.5 6.7 9.9 6 8 6zm0 4l2 2-2 2-2-2 2-2z"/></svg>
+      <svg width="22" height="12" viewBox="0 0 24 12"><rect x="0.5" y="0.5" width="19" height="11" rx="2.5" fill="none" stroke="currentColor"/><rect x="2" y="2" width="15" height="8" rx="1" fill="currentColor"/><rect x="21" y="4" width="2" height="4" rx="1" fill="currentColor"/></svg>
+    </span>
+  </div>
+
+  <main class="app" id="app">
+
+    <!-- ===== 点菜页 ===== -->
+    <section class="page active" id="page-menu">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark">勺</span>
+          <div>
+            <div class="brand-name">掌勺</div>
+            <div class="brand-sub">KitchenMate · 家庭共享</div>
+          </div>
+        </div>
+        <div class="today-badge" id="todayBadge">今日 0 道</div>
+      </header>
+      <div class="scroll-area">
+        <div class="role-banner wife" id="menuBanner">
+          <div class="rb-emoji" id="menuBannerEmoji">👤</div>
+          <div class="rb-text"><strong id="menuBannerName">我</strong><span>你点的菜全家都能看到</span></div>
+          <div class="sync-dot" id="syncDot" title="同步状态"><i></i><span>连接中</span></div>
+        </div>
+
+        <!-- 家庭成员动态条 -->
+        <div class="member-strip" id="memberStrip"></div>
+
+        <div class="search-box">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input type="text" id="dishSearch" placeholder="搜菜名或食材，如 红萝卜、鸡蛋、番茄…" autocomplete="off">
+        </div>
+
+        <div class="filters" id="dishFilters"></div>
+
+        <div class="section-head">
+          <h2>菜谱库 <span id="dishCount" class="count"></span></h2>
+          <span class="hint-text">点菜 → 自动生成购物清单</span>
+        </div>
+        <div class="dish-grid" id="dishGrid"></div>
+      </div>
+    </section>
+
+    <!-- ===== 购物清单页 ===== -->
+    <section class="page" id="page-shopping">
+      <header class="topbar">
+        <div class="page-title">购物清单</div>
+        <button class="icon-btn" id="btnClearBought" aria-label="清除已购">
+          <svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </header>
+      <div class="scroll-area">
+        <div class="shopping-hero">
+          <div>
+            <div class="sh-title">根据全家今日菜单自动生成</div>
+            <div class="sh-sub" id="shoppingFrom">还没点菜</div>
+          </div>
+          <div class="sh-progress"><span id="shoppingPct">0%</span><small>已购</small></div>
+        </div>
+        <div class="fridge-tip" id="fridgeTip"></div>
+        <div id="shoppingGroups"></div>
+        <div class="empty-hint" id="shoppingEmpty" style="display:none">
+          <div class="empty-ico">🛒</div>
+          <p>清单是空的</p>
+          <span>去点菜页选几道菜，食材会自动汇总到这里</span>
+          <button class="btn-primary inline" id="goOrder">去点菜</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 掌勺页 ===== -->
+    <section class="page" id="page-cook">
+      <header class="topbar">
+        <div class="page-title">今日掌勺</div>
+        <button class="icon-btn" id="switchToMenu" aria-label="去点菜">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+      <div class="scroll-area">
+        <div class="role-banner cook">
+          <div class="rb-emoji">👨‍🍳</div>
+          <div class="rb-text"><strong>全家点的菜</strong><span id="cookSubtitle">还没人点菜</span></div>
+        </div>
+
+        <div class="order-plan" id="orderPlan" style="display:none">
+          <div class="op-head">⏱ 建议做菜顺序</div>
+          <div class="op-body" id="orderPlanBody"></div>
+        </div>
+
+        <div class="section-head"><h2>今日菜单 <span id="cookCount" class="count"></span></h2></div>
+        <div class="cook-list" id="cookList"></div>
+        <div class="empty-hint" id="cookEmpty" style="display:none">
+          <div class="empty-ico">🍳</div>
+          <p>今天还没有菜单</p>
+          <span>等家人点菜，或自己去点菜页选</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 计划页 ===== -->
+    <section class="page" id="page-plan">
+      <header class="topbar">
+        <div class="page-title">一周菜单</div>
+        <button class="icon-btn" id="btnClearPlan" aria-label="清空计划">
+          <svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </header>
+      <div class="scroll-area">
+        <div class="plan-intro">提前安排一周的菜，买菜一次搞定，天天不重样。点每天的「+」选菜，全家可见。</div>
+        <div class="week-list" id="weekList"></div>
+      </div>
+    </section>
+
+    <!-- ===== 我的页 ===== -->
+    <section class="page" id="page-me">
+      <header class="topbar"><div class="page-title">我的</div></header>
+      <div class="scroll-area">
+        <div class="profile-card" id="profileCard">
+          <div class="avatar" id="myAvatar">🙂</div>
+          <div style="flex:1">
+            <div class="pname" id="myName">我</div>
+            <div class="psub" id="mySub">点我编辑昵称</div>
+          </div>
+          <button class="edit-name-btn" id="btnEditName">编辑</button>
+        </div>
+
+        <div class="settings-group">
+          <div class="group-label">👨‍👩‍👧‍👦 家庭成员 <span id="onlineCount" class="online-count"></span></div>
+          <div class="member-list" id="memberList"></div>
+          <div class="invite-tip">让家人在各自手机打开<b>同一个网址</b>，会自动出现在这里。谁点的菜、谁买了什么都实时同步。</div>
+        </div>
+
+        <div class="settings-group">
+          <div class="group-label">🧊 冰箱库存（有就打勾，清单会自动扣除 · 全家共享）</div>
+          <div class="fridge-manage" id="fridgeManage"></div>
+          <button class="add-row" id="btnAddFridge">+ 添加常备食材</button>
+        </div>
+
+        <div class="settings-group">
+          <div class="group-label">❤️ 口味偏好（仅自己）</div>
+          <div class="pref-row"><span>我能吃辣</span><div class="seg" id="spicySeg"><button data-s="0">不辣</button><button data-s="1">微辣</button><button data-s="2">重辣</button></div></div>
+          <div class="pref-row"><span>我的收藏</span><span class="pref-val" id="favCount">0 道</span></div>
+        </div>
+
+        <div class="settings-group" id="hubSettingGroup">
+          <div class="group-label">🔗 家庭同步中枢</div>
+          <button class="setting-row" id="btnHubSetting"><div class="sr-left"><span class="sr-ico">🌐</span><div><div class="sr-title">中枢地址</div><div class="sr-desc" id="hubAddrDesc">未设置 · 当前单机模式</div></div></div><span class="sr-arrow">›</span></button>
+          <div class="invite-tip" id="hubTip">在电脑上启动同步中枢后，填入 <b>http://电脑IP:8081</b>，全家即可实时共享。手机和电脑需连同一个 WiFi。</div>
+        </div>
+
+        <div class="settings-group">
+          <button class="setting-row danger" id="btnReset"><div class="sr-left"><span class="sr-ico">↺</span><div><div class="sr-title">清空全家今日数据</div><div class="sr-desc">清空点菜、清单、计划（保留成员）</div></div></div></button>
+        </div>
+
+        <div class="about-note">
+          <strong>掌勺 KitchenMate v2.0 · 家庭共享版</strong>
+          <p>442 道内置菜谱，覆盖八大菜系与长沙四季时令（春/夏/秋/冬），全家多设备实时同步。让"今天吃什么"变得简单——每人点自己的，厨房看得见。</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 底部导航 -->
+  <nav class="tabbar" id="tabbar">
+    <button class="tab active" data-page="menu">
+      <svg viewBox="0 0 24 24"><path d="M4 3h16v18l-8-5-8 5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>点菜</span>
+    </button>
+    <button class="tab" data-page="shopping">
+      <svg viewBox="0 0 24 24"><path d="M3 5h2l2.5 11h11l2.5-8H6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20" r="1.5" fill="currentColor"/><circle cx="18" cy="20" r="1.5" fill="currentColor"/></svg><span>清单</span>
+    </button>
+    <button class="tab" data-page="cook">
+      <svg viewBox="0 0 24 24"><path d="M5 13h14a7 7 0 0 1-14 0zM12 3v6M8 6l1 3M16 6l-1 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>掌勺</span>
+    </button>
+    <button class="tab" data-page="plan">
+      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>计划</span>
+    </button>
+    <button class="tab" data-page="me">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>我的</span>
+    </button>
+  </nav>
+
+  <!-- ===== 灶台模式（全屏覆盖） ===== -->
+  <div class="cookmode" id="cookmode">
+    <div class="cm-top">
+      <button class="cm-back" id="cmBack">‹ 退出</button>
+      <div class="cm-title" id="cmTitle">菜名</div>
+      <div class="cm-step-count" id="cmStepCount">1 / 5</div>
+    </div>
+    <div class="cm-progress"><i id="cmProgress"></i></div>
+    <div class="cm-body">
+      <div class="cm-step-label">第 <span id="cmStepNum">1</span> 步</div>
+      <div class="cm-step-text" id="cmStepText"></div>
+      <div class="cm-timer" id="cmTimerBox" style="display:none">
+        <div class="cmt-ring"><span id="cmTimerVal">03:00</span></div>
+        <div class="cmt-ctrl">
+          <button id="cmTimerToggle">开始计时</button>
+          <button id="cmTimerReset">重置</button>
+        </div>
+      </div>
+    </div>
+    <div class="cm-bottom">
+      <button class="cm-nav" id="cmPrev">上一步</button>
+      <button class="cm-nav primary" id="cmNext">下一步</button>
+    </div>
+    <div class="cm-tip" id="cmTip"></div>
+  </div>
+
+  <!-- 通用弹窗 -->
+  <div class="modal-mask" id="modalMask">
+    <div class="modal" id="modal"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="dishes.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

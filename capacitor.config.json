@@ -1,0 +1,22 @@
+{
+  "appId": "com.kitchenmate.family",
+  "appName": "掌勺",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "http",
+    "allowMixedContent": true
+  },
+  "android": {
+    "allowMixedContent": true,
+    "captureInput": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "backgroundColor": "#c1502e",
+      "showSpinner": false
+    }
+  }
+}
